@@ -7,7 +7,7 @@
   <title>{% block judul %}SIPEMA{% endblock %} | SIPEMA</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body class="{% if g.user %}app-body{% else %}public-body{% endif %}">
+<body class="{% if g.user %}app-body{% if g.user['role']|lower == 'mahasiswa' %} student-sidebar{% endif %}{% else %}public-body{% endif %}">
 {% if g.user %}
 <div class="app-shell">
   <aside class="sidebar" id="sidebar">
@@ -18,7 +18,15 @@
     <div class="side-caption">MENU UTAMA</div>
     <nav class="side-nav" aria-label="Navigasi utama">
       <a class="{{ 'active' if request.endpoint == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}"><span class="nav-icon">⌂</span>Dashboard</a>
-      {% if g.user['role'] == 'admin' %}
+      {% if g.user['role']|lower == 'mahasiswa' %}
+      <div class="side-caption student-caption">AKADEMIK &amp; KELAS</div>
+      <a class="student-link {{ 'active' if request.endpoint == 'kelas_saya' else '' }}" href="#kelas-saya"><span class="student-icon icon-class">▣</span>Kelas Saya</a>
+      <a class="student-link {{ 'active' if request.endpoint == 'absensi_qr' else '' }}" href="#absensi-qr"><span class="student-icon icon-qr">▦</span>Absensi QR</a>
+      <a class="student-link {{ 'active' if request.endpoint == 'tugas_kuliah' else '' }}" href="#tugas-kuliah"><span class="student-icon icon-task">▤</span>Tugas Kuliah</a>
+      <a class="student-link {{ 'active' if request.endpoint == 'penilaian' else '' }}" href="#penilaian"><span class="student-icon icon-score">♙</span>Penilaian</a>
+      <a class="student-link {{ 'active' if request.endpoint == 'dispensasi' else '' }}" href="#dispensasi"><span class="student-icon icon-permit">✓</span>Dispensasi</a>
+      <a class="student-link student-event {{ 'active' if request.endpoint == 'event_agenda' else '' }}" href="#event-agenda"><span class="student-icon icon-event">▦</span>Event &amp; Agenda<span class="event-dot"></span></a>
+      {% elif g.user['role']|lower == 'admin' %}
       <a class="{{ 'active' if request.endpoint == 'daftar' else '' }}" href="{{ url_for('daftar') }}"><span class="nav-icon">＋</span>Pendaftaran akun</a>
       <a class="{{ 'active' if request.endpoint == 'pengguna' else '' }}" href="{{ url_for('pengguna') }}"><span class="nav-icon">▤</span>Data pengguna</a>
       {% endif %}

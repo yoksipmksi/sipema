@@ -93,3 +93,87 @@ button{cursor:pointer}
  .public-header nav{gap:12px}.public-main{padding:20px 16px 40px}.kisi{grid-template-columns:1fr 1fr}
  .kisi>div{padding:16px}.kisi strong{font-size:1.6rem}
 }
+
+
+
+/* Sidebar mahasiswa: mempertahankan tema hijau SIPEMA dan ukuran menu standar */
+body.student-sidebar .sidebar{
+  background:var(--green);
+  padding-top:27px;
+}
+body.student-sidebar .student-caption{
+  margin-top:0;
+  padding:0 13px 12px;
+  color:#8eaaa0;
+  font-size:.66rem;
+  letter-spacing:.13em;
+}
+body.student-sidebar .side-nav{gap:7px}
+body.student-sidebar .side-nav .student-link{
+  min-height:0;
+  padding:12px 14px;
+  gap:13px;
+  border-radius:10px;
+  color:#d1dfd9;
+  font-size:.91rem;
+  font-weight:500;
+}
+body.student-sidebar .student-icon{
+  width:38px;
+  height:38px;
+  flex:0 0 38px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:rgba(255,255,255,.09);
+  font-size:1.12rem;
+  font-weight:700;
+}
+body.student-sidebar .icon-class{color:#b5b0ff}
+body.student-sidebar .icon-qr{color:#00dfc4}
+body.student-sidebar .icon-task{color:#75dfff}
+body.student-sidebar .icon-score{color:#ffd16a}
+body.student-sidebar .icon-permit{color:#ff8ca4}
+body.student-sidebar .side-nav .student-link.active:not(.student-event){
+  background:rgba(255,255,255,.12);
+  color:#fff;
+  box-shadow:inset 3px 0 var(--gold);
+  font-weight:700;
+}
+body.student-sidebar .side-nav .student-link.active:not(.student-event) .student-icon{
+  background:rgba(255,255,255,.13);
+}
+body.student-sidebar .side-nav .student-event{
+  margin-top:2px;
+  background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.12);
+  color:#fff;
+  box-shadow:none;
+}
+body.student-sidebar .side-nav .student-event:before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:8px;
+  bottom:8px;
+  width:4px;
+  border-radius:0 6px 6px 0;
+  background:var(--gold);
+}
+body.student-sidebar .student-event .student-icon{
+  background:var(--gold);
+  color:var(--green);
+  box-shadow:none;
+}
+body.student-sidebar .event-dot{
+  margin-left:auto;
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 0 4px rgba(216,173,85,.13);
+}
+@media(max-width:600px){
+  body.student-sidebar .side-nav .student-link{min-height:0;font-size:.91rem}
+  body.student-sidebar .student-icon{width:38px;height:38px;flex-basis:38px}
+}
