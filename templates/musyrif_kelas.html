@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block judul %}Kelas Saya{% endblock %}{% block halaman %}Kelas Saya{% endblock %}{% block isi %}
+<div class="page-heading"><div><p class="eyebrow">AREA MUSYRIF</p><h1>Kelas Saya</h1><p>Daftar mahasiswa yang berada dalam pendampingan Anda.</p></div></div>
+<section class="panel"><h2>Mahasiswa binaan</h2><div class="table-wrap"><table><thead><tr><th>Nama</th><th>NIM</th><th>Status</th></tr></thead><tbody>{% for m in mahasiswa %}<tr><td><strong>{{ m.nama }}</strong></td><td>{{ m.nim or '-' }}</td><td>Mahasiswa binaan</td></tr>{% else %}<tr><td colspan="3">Belum ada mahasiswa binaan.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

@@ -108,6 +108,11 @@ def dashboard():
         data["mahasiswa"] = db().execute(
             "SELECT nama, nim FROM users WHERE role='mahasiswa' AND musyrif_id=%s ORDER BY nama",
             (g.user["id"],)).fetchall()
+    if role == 'musyrif':
+        data['ringkasan'] = {
+            'tugas': db().execute("SELECT COUNT(*) AS n FROM tugas WHERE musyrif_id=%s", (g.user['id'],)).fetchone()['n'],
+            'dispensasi': db().execute("SELECT COUNT(*) AS n FROM dispensasi d JOIN users u ON u.id=d.mahasiswa_id WHERE u.musyrif_id=%s AND d.status='menunggu'", (g.user['id'],)).fetchone()['n'],
+            'agenda': db().execute("SELECT COUNT(*) AS n FROM agenda WHERE musyrif_id=%s", (g.user['id'],)).fetchone()['n']}
     if role == "mahasiswa":
         data["musyrif"] = db().execute(
             "SELECT nama FROM users WHERE id=%s", (g.user["musyrif_id"],)).fetchone()
@@ -152,6 +157,129 @@ def atur_musyrif(user_id):
                      (cari_musyrif(request.form.get("musyrif_id")), user_id))
     flash("Musyrif mahasiswa disimpan.")
     return redirect(url_for("pengguna"))
+
+
+def binaan_ids():
+    rows = db().execute("SELECT id FROM users WHERE role='mahasiswa' AND musyrif_id=%s", (g.user['id'],)).fetchall()
+    return [x['id'] for x in rows]
+
+def binaan():
+    return db().execute("SELECT id,nama,nim FROM users WHERE role='mahasiswa' AND musyrif_id=%s ORDER BY nama", (g.user['id'],)).fetchall()
+
+@app.route('/musyrif/kelas')
+@wajib_login('musyrif')
+def kelas_musyrif():
+    return render_template('musyrif_kelas.html', mahasiswa=binaan())
+
+@app.route('/musyrif/tugas', methods=['GET','POST'])
+@wajib_login('musyrif')
+def musyrif_tugas():
+    if request.method == 'POST':
+        judul=request.form.get('judul','').strip()
+        if judul:
+            with db(): db().execute("INSERT INTO tugas(musyrif_id,judul,deskripsi,tenggat) VALUES(%s,%s,%s,%s)",(g.user['id'],judul,request.form.get('deskripsi','').strip(),request.form.get('tenggat') or None))
+            flash('Tugas berhasil dibuat dan diterbitkan.')
+        return redirect(url_for('musyrif_tugas'))
+    tugas=db().execute("SELECT t.*, (SELECT COUNT(*) FROM pengumpulan_tugas p WHERE p.tugas_id=t.id) AS terkumpul FROM tugas t WHERE t.musyrif_id=%s ORDER BY t.dibuat DESC",(g.user['id'],)).fetchall()
+    return render_template('musyrif_tugas.html',tugas=tugas)
+
+@app.route('/musyrif/tugas/<int:tugas_id>/pengumpulan')
+@wajib_login('musyrif')
+def nilai_tugas(tugas_id):
+    tugas=db().execute("SELECT * FROM tugas WHERE id=%s AND musyrif_id=%s",(tugas_id,g.user['id'])).fetchone()
+    if not tugas: abort(404)
+    rows=db().execute("SELECT p.*,u.nama,u.nim FROM pengumpulan_tugas p JOIN users u ON u.id=p.mahasiswa_id WHERE p.tugas_id=%s AND u.musyrif_id=%s ORDER BY p.dikumpulkan DESC",(tugas_id,g.user['id'])).fetchall()
+    return render_template('musyrif_nilai.html',tugas=tugas,pengumpulan=rows)
+
+@app.route('/musyrif/pengumpulan/<int:pid>/nilai',methods=['POST'])
+@wajib_login('musyrif')
+def simpan_nilai(pid):
+    row=db().execute("SELECT p.id FROM pengumpulan_tugas p JOIN tugas t ON t.id=p.tugas_id JOIN users u ON u.id=p.mahasiswa_id WHERE p.id=%s AND t.musyrif_id=%s AND u.musyrif_id=%s",(pid,g.user['id'],g.user['id'])).fetchone()
+    if not row: abort(404)
+    try: nilai=float(request.form.get('nilai',''))
+    except ValueError: nilai=-1
+    if not 0 <= nilai <= 100: flash('Nilai harus antara 0 sampai 100.')
+    else:
+        with db(): db().execute("UPDATE pengumpulan_tugas SET nilai=%s,catatan=%s,status='dinilai' WHERE id=%s",(nilai,request.form.get('catatan','').strip(),pid))
+        flash('Penilaian berhasil disimpan.')
+    return redirect(request.referrer or url_for('musyrif_tugas'))
+
+@app.route('/musyrif/absensi',methods=['GET','POST'])
+@wajib_login('musyrif')
+def musyrif_absensi():
+    if request.method=='POST':
+        judul=request.form.get('judul','').strip(); tanggal=request.form.get('tanggal')
+        if judul and tanggal:
+            with db():
+                db().execute("INSERT INTO absensi(musyrif_id,judul,tanggal,keterangan) VALUES(%s,%s,%s,%s)",(g.user['id'],judul,tanggal,request.form.get('keterangan','').strip()))
+                aid=db().execute("SELECT LAST_INSERT_ID() AS id").fetchone()['id']
+                for mid in binaan_ids(): db().execute("INSERT INTO absensi_detail(absensi_id,mahasiswa_id,status) VALUES(%s,%s,%s)",(aid,mid,request.form.get('status_'+str(mid),'Hadir')))
+            flash('Absensi berhasil disimpan.')
+        return redirect(url_for('musyrif_absensi'))
+    riwayat=db().execute("SELECT a.*, (SELECT COUNT(*) FROM absensi_detail d WHERE d.absensi_id=a.id AND d.status='Hadir') AS hadir FROM absensi a WHERE a.musyrif_id=%s ORDER BY a.tanggal DESC,a.id DESC",(g.user['id'],)).fetchall()
+    return render_template('musyrif_absensi.html',mahasiswa=binaan(),riwayat=riwayat)
+
+@app.route('/musyrif/dispensasi')
+@wajib_login('musyrif')
+def musyrif_dispensasi():
+    rows=db().execute("SELECT d.*,u.nama,u.nim FROM dispensasi d JOIN users u ON u.id=d.mahasiswa_id WHERE u.musyrif_id=%s ORDER BY FIELD(d.status,'menunggu','disetujui','ditolak'),d.dibuat DESC",(g.user['id'],)).fetchall()
+    return render_template('musyrif_dispensasi.html',dispensasi=rows)
+
+@app.route('/musyrif/dispensasi/<int:did>/proses',methods=['POST'])
+@wajib_login('musyrif')
+def proses_dispensasi(did):
+    status=request.form.get('status')
+    if status not in ('disetujui','ditolak'): abort(400)
+    row=db().execute("SELECT d.id FROM dispensasi d JOIN users u ON u.id=d.mahasiswa_id WHERE d.id=%s AND u.musyrif_id=%s",(did,g.user['id'])).fetchone()
+    if not row: abort(404)
+    with db(): db().execute("UPDATE dispensasi SET status=%s,catatan_musyrif=%s,diproses=NOW() WHERE id=%s",(status,request.form.get('catatan','').strip(),did))
+    flash('Pengajuan dispensasi '+status+'.')
+    return redirect(url_for('musyrif_dispensasi'))
+
+@app.route('/musyrif/agenda',methods=['GET','POST'])
+@wajib_login('musyrif')
+def musyrif_agenda():
+    if request.method=='POST':
+        judul=request.form.get('judul','').strip(); tanggal=request.form.get('tanggal')
+        if judul and tanggal:
+            with db(): db().execute("INSERT INTO agenda(musyrif_id,judul,deskripsi,tanggal,waktu,lokasi) VALUES(%s,%s,%s,%s,%s,%s)",(g.user['id'],judul,request.form.get('deskripsi','').strip(),tanggal,request.form.get('waktu') or None,request.form.get('lokasi','').strip()))
+            flash('Agenda berhasil dibuat.')
+        return redirect(url_for('musyrif_agenda'))
+    agenda=db().execute("SELECT * FROM agenda WHERE musyrif_id=%s ORDER BY tanggal DESC,waktu DESC",(g.user['id'],)).fetchall()
+    return render_template('musyrif_agenda.html',agenda=agenda)
+
+
+@app.route('/mahasiswa/tugas',methods=['GET','POST'])
+@wajib_login('mahasiswa')
+def tugas_kuliah():
+    if request.method=='POST':
+        tid=request.form.get('tugas_id'); jawaban=request.form.get('jawaban','').strip(); file_url=request.form.get('file_url','').strip()
+        tugas=db().execute("SELECT t.id FROM tugas t JOIN users u ON u.musyrif_id=t.musyrif_id WHERE t.id=%s AND u.id=%s",(tid,g.user['id'])).fetchone()
+        if not tugas: abort(404)
+        with db():
+            db().execute("INSERT INTO pengumpulan_tugas(tugas_id,mahasiswa_id,jawaban,file_url) VALUES(%s,%s,%s,%s) ON DUPLICATE KEY UPDATE jawaban=VALUES(jawaban),file_url=VALUES(file_url),dikumpulkan=CURRENT_TIMESTAMP,status='terkirim'",(tid,g.user['id'],jawaban,file_url or None))
+        flash('Tugas berhasil dikumpulkan.')
+        return redirect(url_for('tugas_kuliah'))
+    tugas=db().execute("SELECT t.*,p.id AS pengumpulan_id,p.nilai,p.catatan,p.status AS status_kirim,p.jawaban,p.file_url FROM tugas t JOIN users u ON u.musyrif_id=t.musyrif_id AND u.id=%s LEFT JOIN pengumpulan_tugas p ON p.tugas_id=t.id AND p.mahasiswa_id=u.id ORDER BY t.dibuat DESC",(g.user['id'],)).fetchall()
+    return render_template('mahasiswa_tugas.html',tugas=tugas)
+
+@app.route('/mahasiswa/dispensasi',methods=['GET','POST'])
+@wajib_login('mahasiswa')
+def dispensasi():
+    if request.method=='POST':
+        judul=request.form.get('judul','').strip(); alasan=request.form.get('alasan','').strip()
+        if judul and alasan:
+            with db(): db().execute("INSERT INTO dispensasi(mahasiswa_id,judul,alasan,tanggal_mulai,tanggal_selesai,bukti_url) VALUES(%s,%s,%s,%s,%s,%s)",(g.user['id'],judul,alasan,request.form.get('tanggal_mulai') or None,request.form.get('tanggal_selesai') or None,request.form.get('bukti_url','').strip() or None))
+            flash('Pengajuan dispensasi berhasil dikirim.')
+        return redirect(url_for('dispensasi'))
+    rows=db().execute("SELECT * FROM dispensasi WHERE mahasiswa_id=%s ORDER BY dibuat DESC",(g.user['id'],)).fetchall()
+    return render_template('mahasiswa_dispensasi.html',dispensasi=rows)
+
+@app.route('/mahasiswa/agenda')
+@wajib_login('mahasiswa')
+def event_agenda():
+    rows=db().execute("SELECT a.* FROM agenda a JOIN users u ON u.musyrif_id=a.musyrif_id WHERE u.id=%s ORDER BY a.tanggal,a.waktu",(g.user['id'],)).fetchall()
+    return render_template('mahasiswa_agenda.html',agenda=rows)
 
 if __name__ == "__main__":
     app.run(debug=os.environ.get("FLASK_DEBUG") == "1")

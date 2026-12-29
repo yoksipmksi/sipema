@@ -20,7 +20,21 @@
     <div class="info-item"><small>Status akun</small><strong>Aktif</strong></div>
   </div>
 </section>
-{% elif g.user['role'] in ('musyrif', 'pengurus') %}
+{% elif g.user['role'] == 'musyrif' %}
+<section class="kisi">
+  <div><strong>{{ mahasiswa|length }}</strong><p>Mahasiswa binaan</p></div>
+  <div><strong>{{ ringkasan.tugas }}</strong><p>Tugas dibuat</p></div>
+  <div><strong>{{ ringkasan.dispensasi }}</strong><p>Dispensasi menunggu</p></div>
+  <div><strong>{{ ringkasan.agenda }}</strong><p>Agenda dibuat</p></div>
+</section>
+<section class="panel"><p class="eyebrow">PENDAMPINGAN</p><h2>Menu kerja Musyrif</h2><div class="kisi">
+  <div><strong>▣</strong><p>Kelola kelas dan mahasiswa binaan</p><a class="tombol" href="{{ url_for('kelas_musyrif') }}">Buka kelas</a></div>
+  <div><strong>✓</strong><p>Buat dan pantau absensi</p><a class="tombol" href="{{ url_for('musyrif_absensi') }}">Kelola absensi</a></div>
+  <div><strong>▤</strong><p>Buat tugas dan nilai pengumpulan</p><a class="tombol" href="{{ url_for('musyrif_tugas') }}">Kelola tugas</a></div>
+  <div><strong>◇</strong><p>Tinjau pengajuan dispensasi</p><a class="tombol" href="{{ url_for('musyrif_dispensasi') }}">Periksa dispensasi</a></div>
+  <div><strong>▦</strong><p>Susun kegiatan dan agenda</p><a class="tombol" href="{{ url_for('musyrif_agenda') }}">Buat agenda</a></div>
+</div></section>
+{% elif g.user['role'] == 'pengurus' %}
 <section class="panel">
   <p class="eyebrow">DATA BINAAN</p>
   <h2>{{ 'Mahasiswa binaan saya' if g.user['role'] == 'musyrif' else 'Daftar mahasiswa' }}</h2>

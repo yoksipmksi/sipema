@@ -20,12 +20,19 @@
       <a class="{{ 'active' if request.endpoint == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}"><span class="nav-icon">⌂</span>Dashboard</a>
       {% if g.user['role']|lower == 'mahasiswa' %}
       <div class="side-caption student-caption">AKADEMIK &amp; KELAS</div>
-      <a class="student-link {{ 'active' if request.endpoint == 'kelas_saya' else '' }}" href="#kelas-saya"><span class="student-icon icon-class">▣</span>Kelas Saya</a>
-      <a class="student-link {{ 'active' if request.endpoint == 'absensi_qr' else '' }}" href="#absensi-qr"><span class="student-icon icon-qr">▦</span>Absensi QR</a>
-      <a class="student-link {{ 'active' if request.endpoint == 'tugas_kuliah' else '' }}" href="#tugas-kuliah"><span class="student-icon icon-task">▤</span>Tugas Kuliah</a>
-      <a class="student-link {{ 'active' if request.endpoint == 'penilaian' else '' }}" href="#penilaian"><span class="student-icon icon-score">♙</span>Penilaian</a>
-      <a class="student-link {{ 'active' if request.endpoint == 'dispensasi' else '' }}" href="#dispensasi"><span class="student-icon icon-permit">✓</span>Dispensasi</a>
-      <a class="student-link student-event {{ 'active' if request.endpoint == 'event_agenda' else '' }}" href="#event-agenda"><span class="student-icon icon-event">▦</span>Event &amp; Agenda<span class="event-dot"></span></a>
+      <a class="student-link {{ 'active' if request.endpoint == 'kelas_saya' else '' }}" href="{{ url_for('dashboard') }}"><span class="student-icon icon-class">▣</span>Kelas Saya</a>
+      <a class="student-link {{ 'active' if request.endpoint == 'absensi_qr' else '' }}" href="{{ url_for('dashboard') }}"><span class="student-icon icon-qr">▦</span>Absensi QR</a>
+      <a class="student-link {{ 'active' if request.endpoint == 'tugas_kuliah' else '' }}" href="{{ url_for('tugas_kuliah') }}"><span class="student-icon icon-task">▤</span>Tugas Kuliah</a>
+      <a class="student-link {{ 'active' if request.endpoint == 'penilaian' else '' }}" href="{{ url_for('tugas_kuliah') }}"><span class="student-icon icon-score">♙</span>Penilaian</a>
+      <a class="student-link {{ 'active' if request.endpoint == 'dispensasi' else '' }}" href="{{ url_for('dispensasi') }}"><span class="student-icon icon-permit">✓</span>Dispensasi</a>
+      <a class="student-link student-event {{ 'active' if request.endpoint == 'event_agenda' else '' }}" href="{{ url_for('event_agenda') }}"><span class="student-icon icon-event">▦</span>Event &amp; Agenda<span class="event-dot"></span></a>
+      {% elif g.user['role']|lower == 'musyrif' %}
+      <div class="side-caption">PENDAMPINGAN</div>
+      <a class="{{ 'active' if request.endpoint == 'kelas_musyrif' else '' }}" href="{{ url_for('kelas_musyrif') }}"><span class="nav-icon">▣</span>Kelas Saya</a>
+      <a class="{{ 'active' if request.endpoint == 'musyrif_absensi' else '' }}" href="{{ url_for('musyrif_absensi') }}"><span class="nav-icon">✓</span>Absensi</a>
+      <a class="{{ 'active' if request.endpoint in ('musyrif_tugas','nilai_tugas') else '' }}" href="{{ url_for('musyrif_tugas') }}"><span class="nav-icon">▤</span>Tugas & Penilaian</a>
+      <a class="{{ 'active' if request.endpoint in ('musyrif_dispensasi','proses_dispensasi') else '' }}" href="{{ url_for('musyrif_dispensasi') }}"><span class="nav-icon">◇</span>Persetujuan Dispensasi</a>
+      <a class="{{ 'active' if request.endpoint == 'musyrif_agenda' else '' }}" href="{{ url_for('musyrif_agenda') }}"><span class="nav-icon">▦</span>Event & Agenda</a>
       {% elif g.user['role']|lower == 'admin' %}
       <a class="{{ 'active' if request.endpoint == 'daftar' else '' }}" href="{{ url_for('daftar') }}"><span class="nav-icon">＋</span>Pendaftaran akun</a>
       <a class="{{ 'active' if request.endpoint == 'pengguna' else '' }}" href="{{ url_for('pengguna') }}"><span class="nav-icon">▤</span>Data pengguna</a>
