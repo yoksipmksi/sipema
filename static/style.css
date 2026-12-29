@@ -145,9 +145,9 @@ body.student-sidebar .side-nav .student-link.active:not(.student-event) .student
 }
 body.student-sidebar .side-nav .student-event{
   margin-top:2px;
-  background:rgba(255,255,255,.10);
-  border:1px solid rgba(255,255,255,.12);
-  color:#fff;
+  background:transparent;
+  border:none;
+  color:#d1dfd9;
   box-shadow:none;
 }
 body.student-sidebar .side-nav .student-event:before{
@@ -179,3 +179,7 @@ body.student-sidebar .event-dot{
 }
 
 textarea{width:100%;padding:11px 12px;border:1px solid #dce5df;border-radius:9px;background:#fff;color:var(--ink);font:inherit;resize:vertical}textarea:focus{outline:none;border-color:#6b9b85;box-shadow:0 0 0 3px rgba(73,137,105,.12)}
+
+body.student-sidebar .event-dot {
+    display: none !important;
+}

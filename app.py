@@ -249,6 +249,26 @@ def musyrif_agenda():
     return render_template('musyrif_agenda.html',agenda=agenda)
 
 
+
+@app.route('/mahasiswa/kelas')
+@wajib_login('mahasiswa')
+def kelas_saya():
+    musyrif = db().execute("SELECT id,nama FROM users WHERE id=%s AND role='musyrif'", (g.user['musyrif_id'],)).fetchone() if g.user['musyrif_id'] else None
+    mahasiswa = db().execute("SELECT nama,nim,username FROM users WHERE id=%s", (g.user['id'],)).fetchone()
+    return render_template('mahasiswa_kelas.html', musyrif=musyrif, mahasiswa=mahasiswa)
+
+@app.route('/mahasiswa/absensi')
+@wajib_login('mahasiswa')
+def absensi_mahasiswa():
+    rows = db().execute("SELECT a.judul,a.tanggal,a.keterangan,d.status FROM absensi_detail d JOIN absensi a ON a.id=d.absensi_id WHERE d.mahasiswa_id=%s ORDER BY a.tanggal DESC,a.id DESC", (g.user['id'],)).fetchall()
+    return render_template('mahasiswa_absensi.html', absensi=rows)
+
+@app.route('/mahasiswa/penilaian')
+@wajib_login('mahasiswa')
+def penilaian():
+    rows = db().execute("SELECT t.judul,t.tenggat,p.nilai,p.catatan,p.status,p.dikumpulkan FROM pengumpulan_tugas p JOIN tugas t ON t.id=p.tugas_id WHERE p.mahasiswa_id=%s ORDER BY p.dikumpulkan DESC", (g.user['id'],)).fetchall()
+    return render_template('mahasiswa_penilaian.html', penilaian=rows)
+
 @app.route('/mahasiswa/tugas',methods=['GET','POST'])
 @wajib_login('mahasiswa')
 def tugas_kuliah():

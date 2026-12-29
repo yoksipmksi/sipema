@@ -20,10 +20,10 @@
       <a class="{{ 'active' if request.endpoint == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}"><span class="nav-icon">⌂</span>Dashboard</a>
       {% if g.user['role']|lower == 'mahasiswa' %}
       <div class="side-caption student-caption">AKADEMIK &amp; KELAS</div>
-      <a class="student-link {{ 'active' if request.endpoint == 'kelas_saya' else '' }}" href="{{ url_for('dashboard') }}"><span class="student-icon icon-class">▣</span>Kelas Saya</a>
-      <a class="student-link {{ 'active' if request.endpoint == 'absensi_qr' else '' }}" href="{{ url_for('dashboard') }}"><span class="student-icon icon-qr">▦</span>Absensi QR</a>
+      <a class="student-link {{ 'active' if request.endpoint == 'kelas_saya' else '' }}" href="{{ url_for('kelas_saya') }}"><span class="student-icon icon-class">▣</span>Kelas Saya</a>
+      <a class="student-link {{ 'active' if request.endpoint == 'absensi_qr' else '' }}" href="{{ url_for('absensi_mahasiswa') }}"><span class="student-icon icon-qr">▦</span>Riwayat Absensi</a>
       <a class="student-link {{ 'active' if request.endpoint == 'tugas_kuliah' else '' }}" href="{{ url_for('tugas_kuliah') }}"><span class="student-icon icon-task">▤</span>Tugas Kuliah</a>
-      <a class="student-link {{ 'active' if request.endpoint == 'penilaian' else '' }}" href="{{ url_for('tugas_kuliah') }}"><span class="student-icon icon-score">♙</span>Penilaian</a>
+      <a class="student-link {{ 'active' if request.endpoint == 'penilaian' else '' }}" href="{{ url_for('penilaian') }}"><span class="student-icon icon-score">♙</span>Penilaian</a>
       <a class="student-link {{ 'active' if request.endpoint == 'dispensasi' else '' }}" href="{{ url_for('dispensasi') }}"><span class="student-icon icon-permit">✓</span>Dispensasi</a>
       <a class="student-link student-event {{ 'active' if request.endpoint == 'event_agenda' else '' }}" href="{{ url_for('event_agenda') }}"><span class="student-icon icon-event">▦</span>Event &amp; Agenda<span class="event-dot"></span></a>
       {% elif g.user['role']|lower == 'musyrif' %}
