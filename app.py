@@ -129,7 +129,7 @@ def daftar():
                     db().execute(
                         """INSERT INTO users (nama, username, password_hash, role, nim, musyrif_id)
                            VALUES (%s,%s,%s,%s,%s,%s)""",
-                        (nama, username, generate_password_hash(password), role,
+                        (nama, username, generate_password_hash(password, method="pbkdf2:sha256"), role,
                          f.get("nim", "").strip() if mhs else None,
                          cari_musyrif(f.get("musyrif_id")) if mhs else None))
                 flash(f"Akun {username} berhasil didaftarkan.")

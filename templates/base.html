@@ -3,31 +3,78 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SIPEMA</title>
+  <meta name="theme-color" content="#123c32">
+  <title>{% block judul %}SIPEMA{% endblock %} | SIPEMA</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
-<header>
-  <a class="merek" href="{{ url_for('home') }}">SIPEMA</a>
-  <nav>
-    {% if g.user %}
-      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+<body class="{% if g.user %}app-body{% else %}public-body{% endif %}">
+{% if g.user %}
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <span class="brand-mark">S</span>
+      <span><strong>SIPEMA</strong><small>Manajemen Pesantren</small></span>
+    </a>
+    <div class="side-caption">MENU UTAMA</div>
+    <nav class="side-nav" aria-label="Navigasi utama">
+      <a class="{{ 'active' if request.endpoint == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}"><span class="nav-icon">⌂</span>Dashboard</a>
       {% if g.user['role'] == 'admin' %}
-        <a href="{{ url_for('daftar') }}">Pendaftaran</a>
-        <a href="{{ url_for('pengguna') }}">Pengguna</a>
+      <a class="{{ 'active' if request.endpoint == 'daftar' else '' }}" href="{{ url_for('daftar') }}"><span class="nav-icon">＋</span>Pendaftaran akun</a>
+      <a class="{{ 'active' if request.endpoint == 'pengguna' else '' }}" href="{{ url_for('pengguna') }}"><span class="nav-icon">▤</span>Data pengguna</a>
       {% endif %}
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="profile-mini">
+        <div class="avatar">{{ g.user['nama'][0]|upper }}</div>
+        <div class="profile-copy"><strong>{{ g.user['nama'] }}</strong><small>{{ g.user['role']|capitalize }}</small></div>
+      </div>
       <form method="post" action="{{ url_for('logout') }}">
         <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-        <button>Keluar</button>
+        <button class="logout-button" type="submit"><span>↪</span> Keluar</button>
       </form>
-    {% else %}
-      <a href="{{ url_for('login') }}">Masuk</a>
-    {% endif %}
-  </nav>
+    </div>
+  </aside>
+  <div class="main-panel">
+    <header class="topbar">
+      <button class="menu-toggle" type="button" aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false" id="menuToggle">☰</button>
+      <div class="breadcrumb">SIPEMA <span>/</span> {% block halaman %}Dashboard{% endblock %}</div>
+      <div class="top-user"><span class="status-dot"></span> {{ g.user['nama'] }}</div>
+    </header>
+    <main class="content">
+{% else %}
+<header class="public-header">
+  <a class="public-brand" href="{{ url_for('home') }}"><span class="brand-mark">S</span> SIPEMA</a>
+  <nav><a href="{{ url_for('home') }}">Beranda</a><a class="public-login" href="{{ url_for('login') }}">Masuk</a></nav>
 </header>
-<main>
-  {% for pesan in get_flashed_messages() %}<p class="pesan">{{ pesan }}</p>{% endfor %}
+<main class="public-main">
+{% endif %}
+  {% for pesan in get_flashed_messages() %}<div class="pesan" role="status">{{ pesan }}</div>{% endfor %}
   {% block isi %}{% endblock %}
 </main>
+{% if g.user %}
+    <footer class="footer">SIPEMA <span>•</span> Sistem Manajemen Pesantren Mahasiswa</footer>
+  </div>
+</div>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<script>
+(() => {
+  const button = document.getElementById('menuToggle');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  if (!button || !sidebar || !overlay) return;
+  const close = () => {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('visible');
+    button.setAttribute('aria-expanded', 'false');
+  };
+  button.addEventListener('click', () => {
+    const open = sidebar.classList.toggle('open');
+    overlay.classList.toggle('visible', open);
+    button.setAttribute('aria-expanded', String(open));
+  });
+  overlay.addEventListener('click', close);
+})();
+</script>
+{% endif %}
 </body>
 </html>

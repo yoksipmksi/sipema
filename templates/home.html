@@ -1,14 +1,17 @@
 {% extends "base.html" %}
+{% block judul %}Beranda{% endblock %}
 {% block isi %}
 <section class="hero">
+  <p class="eyebrow" style="color:#e8c878">SISTEM INFORMASI PESANTREN</p>
   <h1>Sistem Manajemen Pesantren Mahasiswa</h1>
-  <p>Satu tempat untuk data santri mahasiswa, pendampingan musyrif, dan kegiatan pengurus.</p>
+  <p>Satu ruang terintegrasi untuk mengelola data mahasiswa, pendampingan musyrif, dan administrasi pengurus pesantren.</p>
   <a class="tombol" href="{{ url_for('dashboard' if g.user else 'login') }}">{{ 'Buka dashboard' if g.user else 'Masuk ke SIPEMA' }}</a>
 </section>
+<div class="page-heading"><div><p class="eyebrow">FITUR UTAMA</p><h1>Pengelolaan lebih terarah</h1><p>Setiap peran mendapatkan akses sesuai kebutuhan.</p></div></div>
 <section class="kisi">
-  <div><h2>Mahasiswa</h2><p>Melihat profil dan musyrif pendamping.</p></div>
-  <div><h2>Musyrif</h2><p>Memantau mahasiswa binaan masing-masing.</p></div>
-  <div><h2>Pengelola</h2><p>Melihat data seluruh mahasiswa pesantren.</p></div>
+  <div><strong>01</strong><h2>Mahasiswa</h2><p>Melihat profil dan informasi musyrif pendamping.</p></div>
+  <div><strong>02</strong><h2>Musyrif</h2><p>Memantau mahasiswa binaan masing-masing.</p></div>
+  <div><strong>03</strong><h2>Pengurus</h2><p>Mengakses data mahasiswa pesantren.</p></div>
 </section>
-<p>Belum punya akun? Pendaftaran dilakukan oleh admin pesantren.</p>
+<p style="color:var(--muted);font-size:.86rem">Belum punya akun? Pendaftaran akun dilakukan oleh admin pesantren.</p>
 {% endblock %}

@@ -1,34 +1,26 @@
 {% extends "base.html" %}
+{% block judul %}Pendaftaran akun{% endblock %}
+{% block halaman %}Pendaftaran akun{% endblock %}
 {% block isi %}
-<h1>Pendaftaran akun</h1>
+<div class="page-heading"><div><p class="eyebrow">MANAJEMEN AKUN</p><h1>Pendaftaran akun</h1><p>Tambahkan akun baru sesuai peran pengguna.</p></div></div>
 <form class="kartu" method="post">
   <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-  <label>Nama lengkap <input name="nama" maxlength="100" value="{{ request.form.get('nama', '') }}" required></label>
-  <label>Username <input name="username" maxlength="50" value="{{ request.form.get('username', '') }}" required></label>
-  <label>Password <input name="password" type="password" minlength="8" required></label>
-  <label>Role
-    <select name="role" id="role">
-      {% for r in roles %}<option value="{{ r }}" {{ 'selected' if request.form.get('role', 'mahasiswa') == r }}>{{ r|capitalize }}</option>{% endfor %}
-    </select>
-  </label>
-  <div class="grup" id="khusus-mahasiswa">
-  <label>NIM <input name="nim" maxlength="30" value="{{ request.form.get('nim', '') }}"></label>
-  <label>Musyrif
-    <select name="musyrif_id">
-      <option value="">Belum ditentukan</option>
-      {% for s in musyrif %}<option value="{{ s['id'] }}" {{ 'selected' if request.form.get('musyrif_id') == s['id']|string }}>{{ s['nama'] }}</option>{% endfor %}
-    </select>
-  </label>
+  <div class="form-grid">
+    <label>Nama lengkap<input name="nama" maxlength="100" value="{{ request.form.get('nama', '') }}" placeholder="Masukkan nama lengkap" required></label>
+    <label>Username<input name="username" maxlength="50" value="{{ request.form.get('username', '') }}" placeholder="Buat username" required></label>
+    <label>Password<input name="password" type="password" minlength="8" placeholder="Minimal 8 karakter" required></label>
+    <label>Role<select name="role" id="role">{% for r in roles %}<option value="{{ r }}" {{ 'selected' if request.form.get('role', 'mahasiswa') == r }}>{{ r|capitalize }}</option>{% endfor %}</select></label>
   </div>
-  <button class="tombol">Daftarkan akun</button>
+  <div class="grup" id="khusus-mahasiswa">
+    <label>NIM<input name="nim" maxlength="30" value="{{ request.form.get('nim', '') }}" placeholder="Nomor induk mahasiswa"></label>
+    <label>Musyrif<select name="musyrif_id"><option value="">Belum ditentukan</option>{% for s in musyrif %}<option value="{{ s['id'] }}" {{ 'selected' if request.form.get('musyrif_id') == s['id']|string }}>{{ s['nama'] }}</option>{% endfor %}</select></label>
+  </div>
+  <div><button class="tombol" type="submit">Daftarkan akun</button></div>
 </form>
 <script>
   const role = document.getElementById("role");
   const grup = document.getElementById("khusus-mahasiswa");
-  function aturIsian() {
-    grup.hidden = role.value !== "mahasiswa";
-  }
-  role.addEventListener("change", aturIsian);
-  aturIsian();
+  function aturIsian() { grup.hidden = role.value !== "mahasiswa"; }
+  role.addEventListener("change", aturIsian); aturIsian();
 </script>
 {% endblock %}
